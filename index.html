@@ -1,0 +1,3377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tech Trick India - Watch Videos, Shorts, Live</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+
+        :root {
+            --primary: #ff0000;
+            --primary-dark: #cc0000;
+            --dark: #0f0f0f;
+            --light: #f9f9f9;
+            --gray: #606060;
+            --border: #e5e5e5;
+            --sidebar-width: 240px;
+            --header-height: 60px;
+        }
+
+        body {
+            background: var(--light);
+            color: var(--dark);
+            overflow-x: hidden;
+        }
+
+        /* Header */
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: var(--header-height);
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 20px;
+            border-bottom: 1px solid var(--border);
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .menu-icon {
+            font-size: 1.5rem;
+            cursor: pointer;
+            display: none;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+            color: var(--primary);
+            font-weight: bold;
+        }
+
+        .logo h1 span {
+            color: var(--dark);
+            font-size: 1rem;
+            margin-left: 5px;
+        }
+
+        /* Search Bar */
+        .search-container {
+            flex: 1;
+            max-width: 600px;
+            margin: 0 20px;
+            display: flex;
+        }
+
+        .search-container input {
+            flex: 1;
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 20px 0 0 20px;
+            outline: none;
+            font-size: 1rem;
+        }
+
+        .search-container button {
+            padding: 8px 20px;
+            background: #f8f8f8;
+            border: 1px solid var(--border);
+            border-left: none;
+            border-radius: 0 20px 20px 0;
+            cursor: pointer;
+        }
+
+        .search-container button:hover {
+            background: #e5e5e5;
+        }
+
+        /* Header Right */
+        .header-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .live-btn {
+            background: var(--primary);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            animation: pulse 1.5s infinite;
+            border: none;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.8; transform: scale(1.05); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        .profile-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            cursor: pointer;
+            border: 2px solid var(--border);
+        }
+
+        .profile-icon img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: var(--header-height);
+            bottom: 0;
+            width: var(--sidebar-width);
+            background: white;
+            border-right: 1px solid var(--border);
+            overflow-y: auto;
+            z-index: 999;
+            transition: transform 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            transform: translateX(-100%);
+        }
+
+        .sidebar-item {
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .sidebar-item:hover {
+            background: #f2f2f2;
+        }
+
+        .sidebar-item.active {
+            background: #e5e5e5;
+            font-weight: bold;
+            border-left: 3px solid var(--primary);
+        }
+
+        .sidebar-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        .sidebar-divider {
+            height: 1px;
+            background: var(--border);
+            margin: 10px 0;
+        }
+
+        .sidebar-title {
+            padding: 10px 20px;
+            color: var(--gray);
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            margin-top: var(--header-height);
+            padding: 20px;
+            min-height: calc(100vh - var(--header-height));
+            transition: margin-left 0.3s;
+        }
+
+        .main-content.expanded {
+            margin-left: 0;
+        }
+
+        /* Videos Grid */
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .videos-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .video-card {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        .video-thumbnail {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 16/9;
+            background: #000;
+        }
+
+        .video-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .video-duration {
+            position: absolute;
+            bottom: 5px;
+            right: 5px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            padding: 2px 5px;
+            border-radius: 3px;
+            font-size: 0.8rem;
+        }
+
+        .video-info {
+            padding: 10px;
+            display: flex;
+            gap: 10px;
+        }
+
+        .channel-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .channel-avatar img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .video-details {
+            flex: 1;
+        }
+
+        .video-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .video-channel {
+            color: var(--gray);
+            font-size: 0.9rem;
+            margin-bottom: 3px;
+        }
+
+        .video-meta {
+            color: var(--gray);
+            font-size: 0.8rem;
+            display: flex;
+            gap: 5px;
+        }
+
+        /* Shorts Grid */
+        .shorts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .short-card {
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .short-card:hover {
+            transform: scale(1.02);
+        }
+
+        .short-thumbnail {
+            width: 100%;
+            aspect-ratio: 9/16;
+            background: #000;
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .short-thumbnail img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .short-title {
+            margin-top: 8px;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .short-meta {
+            color: var(--gray);
+            font-size: 0.8rem;
+        }
+
+        /* Posts Grid */
+        .posts-grid {
+            display: grid;
+            gap: 20px;
+        }
+
+        .post-card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .post-header {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .post-content {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+
+        .post-image {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            border-top: 1px solid var(--border);
+            padding-top: 15px;
+        }
+
+        .post-action {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+        }
+
+        /* Modals */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            animation: modalSlideIn 0.3s;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h2 {
+            font-size: 1.3rem;
+        }
+
+        .close {
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        /* Forms */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn-block {
+            width: 100%;
+        }
+
+        .error-msg {
+            color: var(--primary);
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        /* Account Menu */
+        .account-menu {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 300px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 30px rgba(0,0,0,0.2);
+            display: none;
+            z-index: 1500;
+        }
+
+        .account-menu.active {
+            display: block;
+            animation: slideUp 0.3s;
+        }
+
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .account-menu-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .account-menu-header .profile-icon {
+            width: 50px;
+            height: 50px;
+            font-size: 1.2rem;
+        }
+
+        .account-menu-item {
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .account-menu-item:hover {
+            background: #f5f5f5;
+        }
+
+        .account-menu-item i {
+            width: 24px;
+            font-size: 1.2rem;
+        }
+
+        /* Video Player */
+        .video-player-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: black;
+            z-index: 3000;
+            display: none;
+        }
+
+        .video-player-container.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .video-player-header {
+            padding: 15px;
+            background: rgba(0,0,0,0.8);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .video-player {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .video-player video {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .video-player-info {
+            padding: 20px;
+            background: white;
+            border-radius: 20px 20px 0 0;
+        }
+
+        .video-player-title {
+            font-size: 1.3rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .video-player-stats {
+            display: flex;
+            gap: 20px;
+            color: var(--gray);
+            margin-bottom: 15px;
+        }
+
+        .video-player-actions {
+            display: flex;
+            gap: 25px;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            cursor: pointer;
+            padding: 8px 15px;
+            border-radius: 20px;
+            background: #f0f0f0;
+        }
+
+        .action-btn.liked {
+            background: var(--primary);
+            color: white;
+        }
+
+        .video-description {
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            line-height: 1.6;
+        }
+
+        /* Comments Section */
+        .comments-section {
+            margin-top: 20px;
+        }
+
+        .comment-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .comment-input input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 25px;
+        }
+
+        .comment {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .comment-content {
+            flex: 1;
+        }
+
+        .comment-author {
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+
+        .comment-text {
+            margin-bottom: 5px;
+        }
+
+        .comment-actions {
+            display: flex;
+            gap: 15px;
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+
+        .comment-action {
+            cursor: pointer;
+        }
+
+        .replies {
+            margin-left: 50px;
+            margin-top: 10px;
+        }
+
+        /* Channel Page */
+        .channel-header {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .channel-cover {
+            height: 200px;
+            background: linear-gradient(45deg, var(--primary), #990000);
+            position: relative;
+        }
+
+        .channel-info {
+            padding: 20px;
+            display: flex;
+            gap: 20px;
+            align-items: center;
+        }
+
+        .channel-avatar-large {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            border: 4px solid white;
+            margin-top: -50px;
+        }
+
+        .channel-avatar-large img {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+
+        .channel-details {
+            flex: 1;
+        }
+
+        .channel-name {
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .channel-stats {
+            color: var(--gray);
+            margin: 10px 0;
+        }
+
+        .subscribe-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .subscribe-btn.subscribed {
+            background: #f0f0f0;
+            color: var(--dark);
+        }
+
+        .channel-tabs {
+            display: flex;
+            gap: 20px;
+            padding: 0 20px 20px 20px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .channel-tab {
+            padding: 10px 0;
+            cursor: pointer;
+            color: var(--gray);
+        }
+
+        .channel-tab.active {
+            color: var(--primary);
+            font-weight: bold;
+            border-bottom: 2px solid var(--primary);
+        }
+
+        /* Bottom Navigation for Mobile */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 60px;
+            background: white;
+            display: none;
+            justify-content: space-around;
+            align-items: center;
+            border-top: 1px solid var(--border);
+            z-index: 1000;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+        }
+
+        /* Upload Options */
+        .upload-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .upload-option {
+            text-align: center;
+            padding: 20px;
+            border: 2px dashed var(--border);
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .upload-option:hover {
+            border-color: var(--primary);
+        }
+
+        .upload-option i {
+            font-size: 2rem;
+            color: var(--primary);
+        }
+
+        /* Search Results */
+        .search-filters {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 8px 15px;
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-btn.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            padding: 15px 25px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            z-index: 4000;
+            display: none;
+            animation: slideInRight 0.3s;
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .notification.show {
+            display: block;
+        }
+
+        /* Loading Spinner */
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .menu-icon {
+                display: block;
+            }
+
+            .sidebar {
+                transform: translateX(-100%);
+            }
+
+            .sidebar.active {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .bottom-nav {
+                display: flex;
+            }
+
+            .search-container {
+                display: none;
+            }
+
+            .logo h1 span {
+                display: none;
+            }
+
+            .videos-grid {
+                grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="logo-section">
+            <div class="menu-icon" onclick="toggleSidebar()">☰</div>
+            <div class="logo">
+                <h1>Tech Trick India</h1>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <input type="text" id="searchInput" placeholder="Search videos, shorts, channels..." onkeyup="searchContent(event)">
+            <button onclick="performSearch()">🔍</button>
+        </div>
+
+        <div class="header-right">
+            <button class="live-btn" onclick="showUploadModal('live')">🔴 LIVE</button>
+            <div class="profile-icon" id="profileIcon" onclick="toggleAccountMenu()">
+                <span id="profileInitial">?</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-item active" onclick="navigateTo('home')">
+            <i>🏠</i> Home
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('shorts')">
+            <i>📱</i> Shorts
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('subscriptions')">
+            <i>▶️</i> Subscriptions
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="sidebar-item" onclick="showUploadModal()">
+            <i>➕</i> Create
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="sidebar-title">You</div>
+        <div class="sidebar-item" onclick="navigateTo('channel')">
+            <i>👤</i> Your Channel
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('history')">
+            <i>⏱️</i> History
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('your-videos')">
+            <i>🎥</i> Your Videos
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('your-shorts')">
+            <i>📱</i> Your Shorts
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('your-posts')">
+            <i>📝</i> Your Posts
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('watch-later')">
+            <i>⏰</i> Watch Later
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('liked-videos')">
+            <i>👍</i> Liked Videos
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('downloads')">
+            <i>📥</i> Downloads
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="sidebar-title">Explore</div>
+        <div class="sidebar-item" onclick="navigateTo('trending')">
+            <i>🔥</i> Trending
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('music')">
+            <i>🎵</i> Music
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('gaming')">
+            <i>🎮</i> Gaming
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('news')">
+            <i>📰</i> News
+        </div>
+        
+        <div class="sidebar-divider"></div>
+        
+        <div class="sidebar-item" onclick="navigateTo('settings')">
+            <i>⚙️</i> Settings
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('help')">
+            <i>❓</i> Help
+        </div>
+        <div class="sidebar-item" onclick="navigateTo('report-history')">
+            <i>🚩</i> Report History
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <!-- Dynamic content will be loaded here -->
+        <div class="spinner" style="display: none;" id="loadingSpinner"></div>
+    </div>
+
+    <!-- Bottom Navigation for Mobile -->
+    <div class="bottom-nav">
+        <div class="nav-item active" onclick="navigateTo('home')">
+            <span>🏠</span>
+            <span>Home</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('shorts')">
+            <span>📱</span>
+            <span>Shorts</span>
+        </div>
+        <div class="nav-item" onclick="showUploadModal()">
+            <span>➕</span>
+            <span>Create</span>
+        </div>
+        <div class="nav-item" onclick="navigateTo('subscriptions')">
+            <span>▶️</span>
+            <span>Subs</span>
+        </div>
+        <div class="nav-item" onclick="toggleAccountMenu()">
+            <span>👤</span>
+            <span>You</span>
+        </div>
+    </div>
+
+    <!-- Account Menu -->
+    <div class="account-menu" id="accountMenu">
+        <div class="account-menu-header" id="accountMenuHeader">
+            <div class="profile-icon">
+                <span id="menuProfileInitial">?</span>
+            </div>
+            <div>
+                <div id="menuUserName">Guest User</div>
+                <small id="menuUserEmail">Not logged in</small>
+            </div>
+        </div>
+        
+        <div class="account-menu-item" onclick="navigateTo('channel')">
+            <i>👤</i> Your Channel
+        </div>
+        <div class="account-menu-item" onclick="showAccountSettings()">
+            <i>⚙️</i> Account Settings
+        </div>
+        <div class="account-menu-item" onclick="showChangeCoverPhoto()">
+            <i>🖼️</i> Change Cover Photo
+        </div>
+        <div class="account-menu-item" onclick="showChangeProfilePic()">
+            <i>📸</i> Change Profile Photo
+        </div>
+        <div class="account-menu-item" onclick="navigateTo('your-videos')">
+            <i>🎥</i> Your Videos
+        </div>
+        <div class="account-menu-item" onclick="navigateTo('your-shorts')">
+            <i>📱</i> Your Shorts
+        </div>
+        <div class="account-menu-item" onclick="navigateTo('your-posts')">
+            <i>📝</i> Your Posts
+        </div>
+        <div class="account-menu-item" onclick="showSwitchAccount()">
+            <i>🔄</i> Switch Account
+        </div>
+        <div class="account-menu-item" onclick="logout()">
+            <i>🚪</i> Logout
+        </div>
+    </div>
+
+    <!-- Login/Signup Modal -->
+    <div class="modal" id="authModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="authModalTitle">Login to Tech Trick India</h2>
+                <span class="close" onclick="closeModal('authModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div id="loginForm">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="loginEmail" placeholder="Enter your email">
+                        <div class="error-msg" id="loginEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Enter your password">
+                        <div class="error-msg" id="loginPasswordError"></div>
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="login()">Login</button>
+                    <p style="text-align: center; margin: 15px 0;">
+                        <a href="#" onclick="showForgotPassword()">Forgot Email/Password?</a>
+                    </p>
+                    <p style="text-align: center;">
+                        Don't have an account? <a href="#" onclick="showSignup()">Sign up</a>
+                    </p>
+                </div>
+                
+                <div id="signupForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Name</label>
+                        <input type="text" id="signupName" placeholder="Enter your name">
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="signupEmail" placeholder="Enter your email">
+                        <div class="error-msg" id="signupEmailError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="signupPassword" placeholder="Enter your password (min 6 characters)">
+                        <div class="error-msg" id="signupPasswordError"></div>
+                    </div>
+                    <div class="form-group">
+                        <label>Channel Name (Optional)</label>
+                        <input type="text" id="signupChannel" placeholder="Enter your channel name">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="signup()">Create Account</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        Already have an account? <a href="#" onclick="showLogin()">Login</a>
+                    </p>
+                </div>
+                
+                <div id="forgotPasswordForm" style="display: none;">
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="forgotEmail" placeholder="Enter your email">
+                    </div>
+                    <button class="btn btn-primary btn-block" onclick="forgotPassword()">Send Reset Link</button>
+                    <p style="text-align: center; margin-top: 15px;">
+                        <a href="#" onclick="showLogin()">Back to Login</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Upload Modal -->
+    <div class="modal" id="uploadModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Create</h2>
+                <span class="close" onclick="closeModal('uploadModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="upload-options">
+                    <div class="upload-option" onclick="showVideoUpload()">
+                        <div>🎥</div>
+                        <div>Video</div>
+                        <small>Max 3 hours</small>
+                    </div>
+                    <div class="upload-option" onclick="showShortUpload()">
+                        <div>📱</div>
+                        <div>Short</div>
+                        <small>Max 50 seconds</small>
+                    </div>
+                    <div class="upload-option" onclick="showPostUpload()">
+                        <div>📝</div>
+                        <div>Post</div>
+                        <small>Share updates</small>
+                    </div>
+                </div>
+                
+                <div id="videoUploadForm" style="display: none;">
+                    <h3>Upload Video</h3>
+                    <div class="form-group">
+                        <label>Video File</label>
+                        <input type="file" id="videoFile" accept="video/*" onchange="validateVideoDuration(this, 10800)">
+                    </div>
+                    <div class="form-group">
+                        <label>Thumbnail</label>
+                        <input type="file" id="videoThumbnail" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="videoTitle" placeholder="Enter video title">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="videoDescription" placeholder="Enter video description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Privacy</label>
+                        <select id="videoPrivacy">
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadVideo()">Upload Video</button>
+                </div>
+                
+                <div id="shortUploadForm" style="display: none;">
+                    <h3>Upload Short</h3>
+                    <div class="form-group">
+                        <label>Short Video</label>
+                        <input type="file" id="shortFile" accept="video/*" onchange="validateVideoDuration(this, 50)">
+                    </div>
+                    <div class="form-group">
+                        <label>Thumbnail</label>
+                        <input type="file" id="shortThumbnail" accept="image/*">
+                    </div>
+                    <div class="form-group">
+                        <label>Title</label>
+                        <input type="text" id="shortTitle" placeholder="Enter short title">
+                    </div>
+                    <div class="form-group">
+                        <label>Description</label>
+                        <textarea id="shortDescription" placeholder="Enter short description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Privacy</label>
+                        <select id="shortPrivacy">
+                            <option value="public">Public</option>
+                            <option value="private">Private</option>
+                        </select>
+                    </div>
+                    
+                    <h4>Add Music</h4>
+                    <div class="form-group">
+                        <button class="btn btn-secondary" onclick="showMusicLibrary()">Select Music</button>
+                    </div>
+                    <div id="selectedMusic" style="display: none; margin-bottom: 15px;">
+                        Selected: <span id="musicName"></span>
+                        <button onclick="removeMusic()">Remove</button>
+                    </div>
+                    
+                    <button class="btn btn-primary" onclick="uploadShort()">Upload Short</button>
+                </div>
+                
+                <div id="postUploadForm" style="display: none;">
+                    <h3>Create Post</h3>
+                    <div class="form-group">
+                        <label>Content</label>
+                        <textarea id="postContent" placeholder="What's on your mind?" rows="5"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label>Image (Optional)</label>
+                        <input type="file" id="postImage" accept="image/*">
+                    </div>
+                    <button class="btn btn-primary" onclick="uploadPost()">Create Post</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Music Library Modal -->
+    <div class="modal" id="musicModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Music Library</h2>
+                <span class="close" onclick="closeModal('musicModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="search-container" style="margin-bottom: 20px;">
+                    <input type="text" id="musicSearch" placeholder="Search music..." style="width: 100%;">
+                </div>
+                
+                <div class="tabs" style="display: flex; gap: 10px; margin-bottom: 20px;">
+                    <button class="filter-btn active" onclick="filterMusic('browse')">Browse</button>
+                    <button class="filter-btn" onclick="filterMusic('saved')">Saved</button>
+                </div>
+                
+                <div id="musicList" style="max-height: 400px; overflow-y: auto;">
+                    <!-- Music items will be loaded here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report Modal -->
+    <div class="modal" id="reportModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Report</h2>
+                <span class="close" onclick="closeModal('reportModal')">&times;</span>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label>Reason for reporting</label>
+                    <select id="reportReason" onchange="toggleCustomReason()">
+                        <option value="inappropriate">Inappropriate Content</option>
+                        <option value="religious">Religious Hate</option>
+                        <option value="hacking">Hacking/Promotion</option>
+                        <option value="custom">Other</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="customReasonGroup" style="display: none;">
+                    <label>Please describe the issue</label>
+                    <textarea id="customReason" rows="4"></textarea>
+                </div>
+                
+                <button class="btn btn-primary btn-block" onclick="submitReport()">Submit Report</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Video Player Modal -->
+    <div class="video-player-container" id="videoPlayer">
+        <div class="video-player-header">
+            <h3 id="playerTitle">Video Title</h3>
+            <span class="close" style="color: white;" onclick="closeVideoPlayer()">&times;</span>
+        </div>
+        <div class="video-player">
+            <video id="playerVideo" controls></video>
+        </div>
+        <div class="video-player-info">
+            <div class="video-player-stats">
+                <span id="playerViews">0 views</span>
+                <span id="playerLikes">0 likes</span>
+            </div>
+            <div class="video-player-actions">
+                <div class="action-btn" id="likeBtn" onclick="toggleLike()">
+                    <span>👍</span> <span id="likeCount">0</span>
+                </div>
+                <div class="action-btn" onclick="shareContent()">
+                    <span>📤</span> Share
+                </div>
+                <div class="action-btn" onclick="downloadContent()">
+                    <span>📥</span> Download
+                </div>
+                <div class="action-btn" onclick="showReportModal()">
+                    <span>🚩</span> Report
+                </div>
+            </div>
+            <div class="video-description" id="playerDescription">
+                Video description will appear here.
+            </div>
+            
+            <div class="comments-section">
+                <h4>Comments</h4>
+                <div class="comment-input">
+                    <input type="text" id="commentText" placeholder="Add a comment...">
+                    <button class="btn btn-primary" onclick="addComment()">Comment</button>
+                </div>
+                <div id="commentsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Shorts Player -->
+    <div class="video-player-container" id="shortsPlayer">
+        <div class="video-player-header">
+            <h3>Shorts</h3>
+            <span class="close" style="color: white;" onclick="closeShortsPlayer()">&times;</span>
+        </div>
+        <div class="video-player" style="background: black;">
+            <video id="shortsVideo" controls style="height: 80vh;"></video>
+        </div>
+        <div class="video-player-info" style="position: absolute; bottom: 0; left: 0; right: 0; background: linear-gradient(transparent, black); color: white;">
+            <div class="video-player-stats">
+                <span id="shortsViews">0 views</span>
+                <span id="shortsLikes">0 likes</span>
+            </div>
+            <div class="video-player-actions">
+                <div class="action-btn" id="shortsLikeBtn" onclick="toggleShortsLike()">
+                    <span>👍</span> <span id="shortsLikeCount">0</span>
+                </div>
+                <div class="action-btn" onclick="shareContent('short')">
+                    <span>📤</span> Share
+                </div>
+                <div class="action-btn" onclick="downloadContent('short')">
+                    <span>📥</span> Download
+                </div>
+                <div class="action-btn" onclick="showReportModal('short')">
+                    <span>🚩</span> Report
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification"></div>
+
+    <script>
+        // Database Class
+        class Database {
+            constructor() {
+                this.initDatabase();
+            }
+
+            initDatabase() {
+                if (!localStorage.getItem('techTrickUsers')) {
+                    localStorage.setItem('techTrickUsers', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickVideos')) {
+                    localStorage.setItem('techTrickVideos', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickShorts')) {
+                    localStorage.setItem('techTrickShorts', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickPosts')) {
+                    localStorage.setItem('techTrickPosts', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickLives')) {
+                    localStorage.setItem('techTrickLives', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickComments')) {
+                    localStorage.setItem('techTrickComments', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickReports')) {
+                    localStorage.setItem('techTrickReports', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickAppeals')) {
+                    localStorage.setItem('techTrickAppeals', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickNotifications')) {
+                    localStorage.setItem('techTrickNotifications', JSON.stringify([]));
+                }
+                if (!localStorage.getItem('techTrickMusic')) {
+                    this.initMusicLibrary();
+                }
+                if (!localStorage.getItem('techTrickDownloads')) {
+                    localStorage.setItem('techTrickDownloads', JSON.stringify([]));
+                }
+            }
+
+            initMusicLibrary() {
+                const music = [
+                    { id: 'm1', name: 'Popular Song 1', artist: 'Artist 1', duration: '3:45', category: 'trending' },
+                    { id: 'm2', name: 'Popular Song 2', artist: 'Artist 2', duration: '4:20', category: 'trending' },
+                    { id: 'm3', name: 'Hindi Hit 1', artist: 'Singer 1', duration: '3:30', category: 'hindi' },
+                    { id: 'm4', name: 'Punjabi Beat', artist: 'Singer 2', duration: '2:55', category: 'punjabi' },
+                    { id: 'm5', name: 'English Pop', artist: 'Singer 3', duration: '3:15', category: 'english' }
+                ];
+                localStorage.setItem('techTrickMusic', JSON.stringify(music));
+            }
+
+            // Users
+            getUsers() {
+                return JSON.parse(localStorage.getItem('techTrickUsers')) || [];
+            }
+
+            saveUsers(users) {
+                localStorage.setItem('techTrickUsers', JSON.stringify(users));
+            }
+
+            // Videos
+            getVideos() {
+                return JSON.parse(localStorage.getItem('techTrickVideos')) || [];
+            }
+
+            saveVideos(videos) {
+                localStorage.setItem('techTrickVideos', JSON.stringify(videos));
+            }
+
+            // Shorts
+            getShorts() {
+                return JSON.parse(localStorage.getItem('techTrickShorts')) || [];
+            }
+
+            saveShorts(shorts) {
+                localStorage.setItem('techTrickShorts', JSON.stringify(shorts));
+            }
+
+            // Posts
+            getPosts() {
+                return JSON.parse(localStorage.getItem('techTrickPosts')) || [];
+            }
+
+            savePosts(posts) {
+                localStorage.setItem('techTrickPosts', JSON.stringify(posts));
+            }
+
+            // Lives
+            getLives() {
+                return JSON.parse(localStorage.getItem('techTrickLives')) || [];
+            }
+
+            saveLives(lives) {
+                localStorage.setItem('techTrickLives', JSON.stringify(lives));
+            }
+
+            // Comments
+            getComments() {
+                return JSON.parse(localStorage.getItem('techTrickComments')) || [];
+            }
+
+            saveComments(comments) {
+                localStorage.setItem('techTrickComments', JSON.stringify(comments));
+            }
+
+            // Reports
+            getReports() {
+                return JSON.parse(localStorage.getItem('techTrickReports')) || [];
+            }
+
+            saveReports(reports) {
+                localStorage.setItem('techTrickReports', JSON.stringify(reports));
+            }
+
+            // Appeals
+            getAppeals() {
+                return JSON.parse(localStorage.getItem('techTrickAppeals')) || [];
+            }
+
+            saveAppeals(appeals) {
+                localStorage.setItem('techTrickAppeals', JSON.stringify(appeals));
+            }
+
+            // Notifications
+            getNotifications() {
+                return JSON.parse(localStorage.getItem('techTrickNotifications')) || [];
+            }
+
+            saveNotifications(notifications) {
+                localStorage.setItem('techTrickNotifications', JSON.stringify(notifications));
+            }
+
+            // Music
+            getMusic() {
+                return JSON.parse(localStorage.getItem('techTrickMusic')) || [];
+            }
+
+            saveMusic(music) {
+                localStorage.setItem('techTrickMusic', JSON.stringify(music));
+            }
+
+            // Downloads
+            getDownloads() {
+                return JSON.parse(localStorage.getItem('techTrickDownloads')) || [];
+            }
+
+            saveDownloads(downloads) {
+                localStorage.setItem('techTrickDownloads', JSON.stringify(downloads));
+            }
+
+            generateId() {
+                return Date.now() + Math.random().toString(36).substr(2, 9);
+            }
+
+            validateEmail(email) {
+                const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+                return re.test(email);
+            }
+
+            sendNotification(userId, type, message, link = '') {
+                const notifications = this.getNotifications();
+                notifications.push({
+                    id: this.generateId(),
+                    userId: userId,
+                    type: type,
+                    message: message,
+                    link: link,
+                    read: false,
+                    timestamp: new Date().toISOString()
+                });
+                this.saveNotifications(notifications);
+                
+                // Phone notification
+                if (Notification.permission === "granted") {
+                    new Notification("Tech Trick India", {
+                        body: message,
+                        icon: "/icon.png"
+                    });
+                }
+            }
+        }
+
+        const db = new Database();
+        let currentUser = null;
+        let currentVideo = null;
+        let currentShort = null;
+        let currentPost = null;
+        let selectedMusic = null;
+        let reportTarget = { type: null, id: null };
+        let notificationTimer;
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            if (Notification.permission !== "granted") {
+                Notification.requestPermission();
+            }
+            loadHome();
+            checkSavedSession();
+        });
+
+        function checkSavedSession() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                updateProfileIcon();
+            }
+        }
+
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            notification.textContent = message;
+            notification.style.background = type === 'success' ? '#28a745' : '#dc3545';
+            notification.classList.add('show');
+            
+            if (notificationTimer) clearTimeout(notificationTimer);
+            notificationTimer = setTimeout(() => {
+                notification.classList.remove('show');
+            }, 3000);
+        }
+
+        function toggleSidebar() {
+            document.getElementById('sidebar').classList.toggle('active');
+        }
+
+        function toggleAccountMenu() {
+            const menu = document.getElementById('accountMenu');
+            menu.classList.toggle('active');
+            
+            if (currentUser) {
+                document.getElementById('menuUserName').textContent = currentUser.name || 'User';
+                document.getElementById('menuUserEmail').textContent = currentUser.email;
+                document.getElementById('menuProfileInitial').textContent = 
+                    (currentUser.name || currentUser.email).charAt(0).toUpperCase();
+            }
+        }
+
+        function updateProfileIcon() {
+            if (currentUser) {
+                document.getElementById('profileInitial').textContent = 
+                    (currentUser.name || currentUser.email).charAt(0).toUpperCase();
+                document.getElementById('menuProfileInitial').textContent = 
+                    (currentUser.name || currentUser.email).charAt(0).toUpperCase();
+            }
+        }
+
+        // Auth Functions
+        function showLogin() {
+            document.getElementById('authModalTitle').textContent = 'Login to Tech Trick India';
+            document.getElementById('loginForm').style.display = 'block';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+            openModal('authModal');
+        }
+
+        function showSignup() {
+            document.getElementById('authModalTitle').textContent = 'Create Account';
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'block';
+            document.getElementById('forgotPasswordForm').style.display = 'none';
+        }
+
+        function showForgotPassword() {
+            document.getElementById('loginForm').style.display = 'none';
+            document.getElementById('signupForm').style.display = 'none';
+            document.getElementById('forgotPasswordForm').style.display = 'block';
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            document.getElementById('loginEmailError').textContent = '';
+            document.getElementById('loginPasswordError').textContent = '';
+            
+            if (!email) {
+                document.getElementById('loginEmailError').textContent = 'Email is required';
+                return;
+            }
+            
+            if (!db.validateEmail(email)) {
+                document.getElementById('loginEmailError').textContent = 'Invalid email format';
+                return;
+            }
+            
+            if (!password) {
+                document.getElementById('loginPasswordError').textContent = 'Password is required';
+                return;
+            }
+            
+            const users = db.getUsers();
+            const user = users.find(u => u.email === email && u.password === password);
+            
+            if (user) {
+                if (user.status === 'banned') {
+                    showNotification('Your account has been banned. Please contact support.', 'error');
+                    return;
+                }
+                
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateProfileIcon();
+                closeModal('authModal');
+                showNotification('Login successful!');
+                loadHome();
+            } else {
+                document.getElementById('loginPasswordError').textContent = 'Wrong password. Please try again.';
+            }
+        }
+
+        function signup() {
+            const name = document.getElementById('signupName').value;
+            const email = document.getElementById('signupEmail').value;
+            const password = document.getElementById('signupPassword').value;
+            const channelName = document.getElementById('signupChannel').value;
+            
+            document.getElementById('signupEmailError').textContent = '';
+            document.getElementById('signupPasswordError').textContent = '';
+            
+            if (!db.validateEmail(email)) {
+                document.getElementById('signupEmailError').textContent = 'Invalid email format';
+                return;
+            }
+            
+            if (password.length < 6) {
+                document.getElementById('signupPasswordError').textContent = 'Password must be at least 6 characters';
+                return;
+            }
+            
+            const users = db.getUsers();
+            if (users.find(u => u.email === email)) {
+                document.getElementById('signupEmailError').textContent = 'Email already exists';
+                return;
+            }
+            
+            const newUser = {
+                id: db.generateId(),
+                name: name,
+                email: email,
+                password: password,
+                channelName: channelName || name || 'User',
+                profilePic: null,
+                coverPic: null,
+                subscribers: 0,
+                status: 'active',
+                createdAt: new Date().toISOString(),
+                channelStatus: 'public'
+            };
+            
+            users.push(newUser);
+            db.saveUsers(users);
+            
+            currentUser = newUser;
+            localStorage.setItem('currentUser', JSON.stringify(newUser));
+            updateProfileIcon();
+            closeModal('authModal');
+            showNotification('Account created successfully!');
+            loadHome();
+        }
+
+        function logout() {
+            currentUser = null;
+            localStorage.removeItem('currentUser');
+            document.getElementById('profileInitial').textContent = '?';
+            document.getElementById('accountMenu').classList.remove('active');
+            showNotification('Logged out successfully');
+            loadHome();
+        }
+
+        function forgotPassword() {
+            const email = document.getElementById('forgotEmail').value;
+            
+            if (!db.validateEmail(email)) {
+                showNotification('Please enter a valid email', 'error');
+                return;
+            }
+            
+            // Open email app
+            window.location.href = `mailto:${email}?subject=Password Reset Request&body=Click here to reset your password: ${window.location.origin}/reset-password`;
+            showNotification('Opening email app...');
+        }
+
+        // Navigation
+        function navigateTo(page) {
+            document.querySelectorAll('.sidebar-item, .nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event?.target.closest('.sidebar-item, .nav-item')?.classList.add('active');
+            
+            document.getElementById('sidebar').classList.remove('active');
+            
+            switch(page) {
+                case 'home':
+                    loadHome();
+                    break;
+                case 'shorts':
+                    loadShorts();
+                    break;
+                case 'subscriptions':
+                    loadSubscriptions();
+                    break;
+                case 'channel':
+                    loadChannel(currentUser?.id);
+                    break;
+                case 'your-videos':
+                    loadYourVideos();
+                    break;
+                case 'your-shorts':
+                    loadYourShorts();
+                    break;
+                case 'your-posts':
+                    loadYourPosts();
+                    break;
+                case 'downloads':
+                    loadDownloads();
+                    break;
+                case 'history':
+                    loadHistory();
+                    break;
+                case 'liked-videos':
+                    loadLikedVideos();
+                    break;
+                case 'trending':
+                    loadTrending();
+                    break;
+                case 'music':
+                    loadMusic();
+                    break;
+                case 'settings':
+                    loadSettings();
+                    break;
+                default:
+                    loadHome();
+            }
+        }
+
+        function loadHome() {
+            showLoading();
+            
+            const videos = db.getVideos().filter(v => v.status === 'public').sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            const shorts = db.getShorts().filter(s => s.status === 'public').sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            const posts = db.getPosts().filter(p => p.status === 'public').sort((a, b) => 
+                new Date(b.createdAt) - new Date(a.createdAt)
+            );
+            
+            let html = `
+                <h2 class="section-title">Recommended Videos</h2>
+                <div class="videos-grid">
+            `;
+            
+            videos.slice(0, 8).forEach(video => {
+                html += createVideoCard(video);
+            });
+            
+            html += `
+                </div>
+                
+                <h2 class="section-title">Shorts</h2>
+                <div class="shorts-grid">
+            `;
+            
+            shorts.slice(0, 6).forEach(short => {
+                html += createShortCard(short);
+            });
+            
+            html += `
+                </div>
+                
+                <h2 class="section-title">Posts</h2>
+                <div class="posts-grid">
+            `;
+            
+            posts.slice(0, 3).forEach(post => {
+                html += createPostCard(post);
+            });
+            
+            html += `</div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            hideLoading();
+        }
+
+        function loadShorts() {
+            showLoading();
+            
+            const shorts = db.getShorts().filter(s => s.status === 'public');
+            
+            let html = `
+                <h2 class="section-title">Shorts</h2>
+                <div class="shorts-grid">
+            `;
+            
+            shorts.forEach(short => {
+                html += createShortCard(short);
+            });
+            
+            html += `</div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            hideLoading();
+        }
+
+        function loadSubscriptions() {
+            if (!currentUser) {
+                showNotification('Please login to see subscriptions', 'error');
+                showLogin();
+                return;
+            }
+            
+            showLoading();
+            
+            const subscriptions = currentUser.subscriptions || [];
+            const videos = db.getVideos().filter(v => 
+                subscriptions.includes(v.userId) && v.status === 'public'
+            );
+            
+            let html = `
+                <h2 class="section-title">Subscriptions</h2>
+                <div class="videos-grid">
+            `;
+            
+            if (videos.length === 0) {
+                html += '<p>No videos from subscribed channels</p>';
+            } else {
+                videos.forEach(video => {
+                    html += createVideoCard(video);
+                });
+            }
+            
+            html += `</div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            hideLoading();
+        }
+
+        function loadChannel(userId) {
+            if (!userId && !currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const users = db.getUsers();
+            const channel = userId ? users.find(u => u.id === userId) : currentUser;
+            
+            if (!channel) {
+                showNotification('Channel not found', 'error');
+                return;
+            }
+            
+            const videos = db.getVideos().filter(v => v.userId === channel.id);
+            const shorts = db.getShorts().filter(s => s.userId === channel.id);
+            const posts = db.getPosts().filter(p => p.userId === channel.id);
+            
+            const isSubscribed = currentUser && (currentUser.subscriptions || []).includes(channel.id);
+            
+            let html = `
+                <div class="channel-header">
+                    <div class="channel-cover" style="background-image: url('${channel.coverPic || 'linear-gradient(45deg, var(--primary), #990000)'}'); background-size: cover;">
+                        ${currentUser?.id === channel.id ? `
+                            <button class="btn btn-secondary" style="position: absolute; top: 20px; right: 20px;" onclick="showChangeCoverPhoto()">Change Cover</button>
+                        ` : ''}
+                    </div>
+                    <div class="channel-info">
+                        <div class="channel-avatar-large">
+                            ${channel.profilePic ? 
+                                `<img src="${channel.profilePic}" alt="Profile">` : 
+                                (channel.name || channel.email).charAt(0).toUpperCase()
+                            }
+                        </div>
+                        <div class="channel-details">
+                            <h1 class="channel-name">${channel.channelName || channel.name || 'Channel'}</h1>
+                            <div class="channel-stats">
+                                <span>@${channel.name || 'user'}</span> • 
+                                <span>${channel.subscribers || 0} subscribers</span> • 
+                                <span>${videos.length + shorts.length + posts.length} videos</span>
+                            </div>
+                            ${currentUser && currentUser.id !== channel.id ? `
+                                <button class="subscribe-btn ${isSubscribed ? 'subscribed' : ''}" onclick="toggleSubscribe('${channel.id}')">
+                                    ${isSubscribed ? 'Subscribed' : 'Subscribe'}
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="channel-tabs">
+                        <div class="channel-tab active" onclick="loadChannelTab('${channel.id}', 'videos')">Videos</div>
+                        <div class="channel-tab" onclick="loadChannelTab('${channel.id}', 'shorts')">Shorts</div>
+                        <div class="channel-tab" onclick="loadChannelTab('${channel.id}', 'posts')">Posts</div>
+                    </div>
+                </div>
+                
+                <div id="channelContent">
+                    <div class="videos-grid">
+            `;
+            
+            videos.forEach(video => {
+                html += createVideoCard(video);
+            });
+            
+            if (videos.length === 0) {
+                html += '<p>No videos uploaded yet</p>';
+            }
+            
+            html += `</div></div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function loadChannelTab(channelId, tab) {
+            document.querySelectorAll('.channel-tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            let content = '';
+            
+            if (tab === 'videos') {
+                const videos = db.getVideos().filter(v => v.userId === channelId);
+                content = '<div class="videos-grid">';
+                videos.forEach(video => {
+                    content += createVideoCard(video);
+                });
+                content += '</div>';
+            } else if (tab === 'shorts') {
+                const shorts = db.getShorts().filter(s => s.userId === channelId);
+                content = '<div class="shorts-grid">';
+                shorts.forEach(short => {
+                    content += createShortCard(short);
+                });
+                content += '</div>';
+            } else if (tab === 'posts') {
+                const posts = db.getPosts().filter(p => p.userId === channelId);
+                content = '<div class="posts-grid">';
+                posts.forEach(post => {
+                    content += createPostCard(post);
+                });
+                content += '</div>';
+            }
+            
+            document.getElementById('channelContent').innerHTML = content;
+        }
+
+        function toggleSubscribe(channelId) {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const users = db.getUsers();
+            const channel = users.find(u => u.id === channelId);
+            const user = users.find(u => u.id === currentUser.id);
+            
+            if (!user.subscriptions) user.subscriptions = [];
+            
+            const index = user.subscriptions.indexOf(channelId);
+            if (index === -1) {
+                user.subscriptions.push(channelId);
+                channel.subscribers = (channel.subscribers || 0) + 1;
+                showNotification(`Subscribed to ${channel.channelName}`);
+            } else {
+                user.subscriptions.splice(index, 1);
+                channel.subscribers = (channel.subscribers || 0) - 1;
+                showNotification(`Unsubscribed from ${channel.channelName}`);
+            }
+            
+            db.saveUsers(users);
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            event.target.textContent = index === -1 ? 'Subscribed' : 'Subscribe';
+            event.target.classList.toggle('subscribed');
+        }
+
+        function createVideoCard(video) {
+            const user = db.getUsers().find(u => u.id === video.userId);
+            
+            return `
+                <div class="video-card" onclick="playVideo('${video.id}')">
+                    <div class="video-thumbnail">
+                        <img src="${video.thumbnail || 'https://via.placeholder.com/300x170'}" alt="Thumbnail">
+                        <span class="video-duration">${video.duration || '10:30'}</span>
+                    </div>
+                    <div class="video-info">
+                        <div class="channel-avatar">
+                            ${user?.profilePic ? 
+                                `<img src="${user.profilePic}" alt="Channel">` : 
+                                (user?.name || 'U').charAt(0).toUpperCase()
+                            }
+                        </div>
+                        <div class="video-details">
+                            <div class="video-title">${video.title}</div>
+                            <div class="video-channel">${user?.channelName || 'Channel'}</div>
+                            <div class="video-meta">
+                                <span>${video.views || 0} views</span> • 
+                                <span>${timeAgo(video.createdAt)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createShortCard(short) {
+            return `
+                <div class="short-card" onclick="playShort('${short.id}')">
+                    <div class="short-thumbnail">
+                        <img src="${short.thumbnail || 'https://via.placeholder.com/150x266'}" alt="Short">
+                    </div>
+                    <div class="short-title">${short.title}</div>
+                    <div class="short-meta">${short.views || 0} views</div>
+                </div>
+            `;
+        }
+
+        function createPostCard(post) {
+            const user = db.getUsers().find(u => u.id === post.userId);
+            
+            return `
+                <div class="post-card">
+                    <div class="post-header">
+                        <div class="channel-avatar">
+                            ${user?.profilePic ? 
+                                `<img src="${user.profilePic}" alt="Channel">` : 
+                                (user?.name || 'U').charAt(0).toUpperCase()
+                            }
+                        </div>
+                        <div>
+                            <strong>${user?.channelName || 'Channel'}</strong>
+                            <div><small>${timeAgo(post.createdAt)}</small></div>
+                        </div>
+                    </div>
+                    <div class="post-content">${post.content}</div>
+                    ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image">` : ''}
+                    <div class="post-actions">
+                        <div class="post-action" onclick="togglePostLike('${post.id}')">
+                            <span>👍</span> ${post.likes?.length || 0}
+                        </div>
+                        <div class="post-action" onclick="showPostComments('${post.id}')">
+                            <span>💬</span> ${post.comments?.length || 0}
+                        </div>
+                        <div class="post-action" onclick="shareContent('post', '${post.id}')">
+                            <span>📤</span> Share
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Video Player
+        function playVideo(videoId) {
+            const video = db.getVideos().find(v => v.id === videoId);
+            if (!video) return;
+            
+            currentVideo = video;
+            
+            // Increment views
+            video.views = (video.views || 0) + 1;
+            db.saveVideos(db.getVideos());
+            
+            document.getElementById('playerTitle').textContent = video.title;
+            document.getElementById('playerViews').textContent = `${video.views || 0} views`;
+            document.getElementById('playerDescription').textContent = video.description || 'No description';
+            
+            const likes = video.likes?.length || 0;
+            document.getElementById('likeCount').textContent = likes;
+            
+            if (currentUser && video.likes?.includes(currentUser.id)) {
+                document.getElementById('likeBtn').classList.add('liked');
+            }
+            
+            // Set video source (simulated)
+            const videoElement = document.getElementById('playerVideo');
+            videoElement.src = video.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4';
+            
+            loadComments(videoId, 'video');
+            
+            document.getElementById('videoPlayer').classList.add('active');
+        }
+
+        function playShort(shortId) {
+            const short = db.getShorts().find(s => s.id === shortId);
+            if (!short) return;
+            
+            currentShort = short;
+            
+            short.views = (short.views || 0) + 1;
+            db.saveShorts(db.getShorts());
+            
+            document.getElementById('shortsViews').textContent = `${short.views || 0} views`;
+            
+            const likes = short.likes?.length || 0;
+            document.getElementById('shortsLikeCount').textContent = likes;
+            
+            if (currentUser && short.likes?.includes(currentUser.id)) {
+                document.getElementById('shortsLikeBtn').classList.add('liked');
+            }
+            
+            const videoElement = document.getElementById('shortsVideo');
+            videoElement.src = short.videoUrl || 'https://www.w3schools.com/html/mov_bbb.mp4';
+            
+            document.getElementById('shortsPlayer').classList.add('active');
+        }
+
+        function closeVideoPlayer() {
+            document.getElementById('videoPlayer').classList.remove('active');
+            document.getElementById('playerVideo').pause();
+        }
+
+        function closeShortsPlayer() {
+            document.getElementById('shortsPlayer').classList.remove('active');
+            document.getElementById('shortsVideo').pause();
+        }
+
+        function toggleLike() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            if (!currentVideo) return;
+            
+            const videos = db.getVideos();
+            const video = videos.find(v => v.id === currentVideo.id);
+            
+            if (!video.likes) video.likes = [];
+            
+            const index = video.likes.indexOf(currentUser.id);
+            if (index === -1) {
+                video.likes.push(currentUser.id);
+                document.getElementById('likeBtn').classList.add('liked');
+            } else {
+                video.likes.splice(index, 1);
+                document.getElementById('likeBtn').classList.remove('liked');
+            }
+            
+            db.saveVideos(videos);
+            currentVideo = video;
+            
+            document.getElementById('likeCount').textContent = video.likes.length;
+        }
+
+        function toggleShortsLike() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            if (!currentShort) return;
+            
+            const shorts = db.getShorts();
+            const short = shorts.find(s => s.id === currentShort.id);
+            
+            if (!short.likes) short.likes = [];
+            
+            const index = short.likes.indexOf(currentUser.id);
+            if (index === -1) {
+                short.likes.push(currentUser.id);
+                document.getElementById('shortsLikeBtn').classList.add('liked');
+            } else {
+                short.likes.splice(index, 1);
+                document.getElementById('shortsLikeBtn').classList.remove('liked');
+            }
+            
+            db.saveShorts(shorts);
+            currentShort = short;
+            
+            document.getElementById('shortsLikeCount').textContent = short.likes.length;
+        }
+
+        // Comments
+        function loadComments(contentId, type) {
+            const comments = db.getComments().filter(c => 
+                (type === 'video' && c.videoId === contentId) ||
+                (type === 'short' && c.shortId === contentId)
+            ).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+            
+            let html = '';
+            
+            comments.forEach(comment => {
+                html += createCommentHTML(comment);
+            });
+            
+            document.getElementById('commentsList').innerHTML = html;
+        }
+
+        function createCommentHTML(comment) {
+            const user = db.getUsers().find(u => u.id === comment.userId);
+            
+            return `
+                <div class="comment" id="comment-${comment.id}">
+                    <div class="channel-avatar" onclick="navigateToChannel('${comment.userId}')">
+                        ${user?.profilePic ? 
+                            `<img src="${user.profilePic}" alt="User">` : 
+                            (user?.name || 'U').charAt(0).toUpperCase()
+                        }
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-author" onclick="navigateToChannel('${comment.userId}')">
+                            ${user?.channelName || 'User'}
+                        </div>
+                        <div class="comment-text">${comment.text}</div>
+                        <div class="comment-actions">
+                            <span class="comment-action" onclick="toggleCommentLike('${comment.id}')">
+                                👍 ${comment.likes?.length || 0}
+                            </span>
+                            <span class="comment-action" onclick="replyToComment('${comment.id}')">
+                                Reply
+                            </span>
+                            ${currentUser?.id === comment.userId ? `
+                                <span class="comment-action" onclick="editComment('${comment.id}')">Edit</span>
+                                <span class="comment-action" onclick="deleteComment('${comment.id}')">Delete</span>
+                            ` : ''}
+                        </div>
+                        <div class="replies" id="replies-${comment.id}">
+                            ${comment.replies?.map(reply => createReplyHTML(reply)).join('') || ''}
+                        </div>
+                        <div class="reply-input" id="reply-input-${comment.id}" style="display: none;">
+                            <input type="text" placeholder="Write a reply..." id="reply-text-${comment.id}">
+                            <button onclick="submitReply('${comment.id}')">Reply</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function createReplyHTML(reply) {
+            const user = db.getUsers().find(u => u.id === reply.userId);
+            
+            return `
+                <div class="comment">
+                    <div class="channel-avatar-small" onclick="navigateToChannel('${reply.userId}')">
+                        ${user?.profilePic ? 
+                            `<img src="${user.profilePic}" alt="User" style="width: 30px; height: 30px; border-radius: 50%;">` : 
+                            (user?.name || 'U').charAt(0).toUpperCase()
+                        }
+                    </div>
+                    <div class="comment-content">
+                        <div class="comment-author" onclick="navigateToChannel('${reply.userId}')">
+                            ${user?.channelName || 'User'}
+                        </div>
+                        <div class="comment-text">${reply.text}</div>
+                        <div class="comment-actions">
+                            <span class="comment-action" onclick="toggleReplyLike('${reply.id}')">
+                                👍 ${reply.likes?.length || 0}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function addComment() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const text = document.getElementById('commentText').value;
+            if (!text.trim()) return;
+            
+            const comments = db.getComments();
+            const newComment = {
+                id: db.generateId(),
+                userId: currentUser.id,
+                videoId: currentVideo?.id,
+                shortId: currentShort?.id,
+                text: text,
+                likes: [],
+                replies: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            comments.push(newComment);
+            db.saveComments(comments);
+            
+            document.getElementById('commentText').value = '';
+            loadComments(currentVideo?.id || currentShort?.id, currentVideo ? 'video' : 'short');
+            
+            // Send notification to video owner
+            if (currentVideo) {
+                db.sendNotification(currentVideo.userId, 'new_comment', 
+                    `${currentUser.name} commented on your video: ${text.substring(0, 50)}`
+                );
+            }
+        }
+
+        function toggleCommentLike(commentId) {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const comments = db.getComments();
+            const comment = comments.find(c => c.id === commentId);
+            
+            if (!comment.likes) comment.likes = [];
+            
+            const index = comment.likes.indexOf(currentUser.id);
+            if (index === -1) {
+                comment.likes.push(currentUser.id);
+            } else {
+                comment.likes.splice(index, 1);
+            }
+            
+            db.saveComments(comments);
+            loadComments(currentVideo?.id || currentShort?.id, currentVideo ? 'video' : 'short');
+        }
+
+        function replyToComment(commentId) {
+            document.getElementById(`reply-input-${commentId}`).style.display = 'flex';
+        }
+
+        function submitReply(commentId) {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const text = document.getElementById(`reply-text-${commentId}`).value;
+            if (!text.trim()) return;
+            
+            const comments = db.getComments();
+            const comment = comments.find(c => c.id === commentId);
+            
+            if (!comment.replies) comment.replies = [];
+            
+            comment.replies.push({
+                id: db.generateId(),
+                userId: currentUser.id,
+                text: text,
+                likes: [],
+                createdAt: new Date().toISOString()
+            });
+            
+            db.saveComments(comments);
+            
+            document.getElementById(`reply-input-${commentId}`).style.display = 'none';
+            document.getElementById(`reply-text-${commentId}`).value = '';
+            loadComments(currentVideo?.id || currentShort?.id, currentVideo ? 'video' : 'short');
+        }
+
+        function editComment(commentId) {
+            // Implement edit functionality
+        }
+
+        function deleteComment(commentId) {
+            if (!confirm('Delete this comment?')) return;
+            
+            const comments = db.getComments();
+            const updatedComments = comments.filter(c => c.id !== commentId);
+            db.saveComments(updatedComments);
+            
+            loadComments(currentVideo?.id || currentShort?.id, currentVideo ? 'video' : 'short');
+        }
+
+        // Upload Functions
+        function showUploadModal(type) {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            document.getElementById('videoUploadForm').style.display = 'none';
+            document.getElementById('shortUploadForm').style.display = 'none';
+            document.getElementById('postUploadForm').style.display = 'none';
+            
+            if (type === 'live') {
+                startLiveStream();
+                return;
+            }
+            
+            openModal('uploadModal');
+        }
+
+        function showVideoUpload() {
+            document.querySelector('.upload-options').style.display = 'none';
+            document.getElementById('videoUploadForm').style.display = 'block';
+        }
+
+        function showShortUpload() {
+            document.querySelector('.upload-options').style.display = 'none';
+            document.getElementById('shortUploadForm').style.display = 'block';
+        }
+
+        function showPostUpload() {
+            document.querySelector('.upload-options').style.display = 'none';
+            document.getElementById('postUploadForm').style.display = 'block';
+        }
+
+        function validateVideoDuration(input, maxSeconds) {
+            // In real implementation, you'd check video duration
+            // For demo, we'll just show a message
+            const file = input.files[0];
+            if (file) {
+                showNotification(`Video selected: ${file.name}`);
+            }
+        }
+
+        function uploadVideo() {
+            const title = document.getElementById('videoTitle').value;
+            if (!title) {
+                showNotification('Please enter a title', 'error');
+                return;
+            }
+            
+            const videos = db.getVideos();
+            const newVideo = {
+                id: db.generateId(),
+                userId: currentUser.id,
+                title: title,
+                description: document.getElementById('videoDescription').value,
+                thumbnail: URL.createObjectURL(document.getElementById('videoThumbnail').files[0]) || 'https://via.placeholder.com/300x170',
+                status: document.getElementById('videoPrivacy').value,
+                views: 0,
+                likes: [],
+                comments: [],
+                createdAt: new Date().toISOString(),
+                duration: '10:30' // In real app, get from video
+            };
+            
+            videos.push(newVideo);
+            db.saveVideos(videos);
+            
+            // Notify subscribers
+            const users = db.getUsers();
+            users.forEach(user => {
+                if (user.subscriptions?.includes(currentUser.id)) {
+                    db.sendNotification(user.id, 'new_video', 
+                        `${currentUser.channelName} uploaded new video: ${title}`
+                    );
+                }
+            });
+            
+            closeModal('uploadModal');
+            showNotification('Video uploaded successfully!');
+            
+            // Reset form
+            document.getElementById('videoUploadForm').style.display = 'none';
+            document.querySelector('.upload-options').style.display = 'grid';
+        }
+
+        function uploadShort() {
+            const title = document.getElementById('shortTitle').value;
+            if (!title) {
+                showNotification('Please enter a title', 'error');
+                return;
+            }
+            
+            const shorts = db.getShorts();
+            const newShort = {
+                id: db.generateId(),
+                userId: currentUser.id,
+                title: title,
+                description: document.getElementById('shortDescription').value,
+                thumbnail: URL.createObjectURL(document.getElementById('shortThumbnail').files[0]) || 'https://via.placeholder.com/150x266',
+                music: selectedMusic,
+                status: document.getElementById('shortPrivacy').value,
+                views: 0,
+                likes: [],
+                comments: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            shorts.push(newShort);
+            db.saveShorts(shorts);
+            
+            // Notify subscribers
+            const users = db.getUsers();
+            users.forEach(user => {
+                if (user.subscriptions?.includes(currentUser.id)) {
+                    db.sendNotification(user.id, 'new_short', 
+                        `${currentUser.channelName} uploaded new short: ${title}`
+                    );
+                }
+            });
+            
+            closeModal('uploadModal');
+            showNotification('Short uploaded successfully!');
+            
+            selectedMusic = null;
+        }
+
+        function uploadPost() {
+            const content = document.getElementById('postContent').value;
+            if (!content) {
+                showNotification('Please enter post content', 'error');
+                return;
+            }
+            
+            const posts = db.getPosts();
+            const newPost = {
+                id: db.generateId(),
+                userId: currentUser.id,
+                content: content,
+                image: document.getElementById('postImage').files[0] ? 
+                    URL.createObjectURL(document.getElementById('postImage').files[0]) : null,
+                likes: [],
+                comments: [],
+                createdAt: new Date().toISOString()
+            };
+            
+            posts.push(newPost);
+            db.savePosts(posts);
+            
+            closeModal('uploadModal');
+            showNotification('Post created successfully!');
+        }
+
+        function startLiveStream() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const lives = db.getLives();
+            const newLive = {
+                id: db.generateId(),
+                userId: currentUser.id,
+                title: 'Live Stream',
+                viewers: 0,
+                startedAt: new Date().toISOString()
+            };
+            
+            lives.push(newLive);
+            db.saveLives(lives);
+            
+            showNotification('Live stream started!');
+            
+            // Notify subscribers
+            const users = db.getUsers();
+            users.forEach(user => {
+                if (user.subscriptions?.includes(currentUser.id)) {
+                    db.sendNotification(user.id, 'live_started', 
+                        `${currentUser.channelName} started a live stream!`
+                    );
+                }
+            });
+        }
+
+        // Music Library
+        function showMusicLibrary() {
+            const music = db.getMusic();
+            let html = '';
+            
+            music.forEach(song => {
+                html += `
+                    <div style="padding: 10px; border-bottom: 1px solid #eee; cursor: pointer;" onclick="selectMusic('${song.id}')">
+                        <strong>${song.name}</strong><br>
+                        <small>${song.artist} • ${song.duration}</small>
+                    </div>
+                `;
+            });
+            
+            document.getElementById('musicList').innerHTML = html;
+            openModal('musicModal');
+        }
+
+        function selectMusic(musicId) {
+            const music = db.getMusic();
+            selectedMusic = music.find(m => m.id === musicId);
+            
+            document.getElementById('selectedMusic').style.display = 'block';
+            document.getElementById('musicName').textContent = selectedMusic.name;
+            
+            closeModal('musicModal');
+        }
+
+        function removeMusic() {
+            selectedMusic = null;
+            document.getElementById('selectedMusic').style.display = 'none';
+        }
+
+        function filterMusic(type) {
+            // Implement filter logic
+        }
+
+        // Report Functions
+        function showReportModal(targetType, targetId) {
+            reportTarget = { type: targetType, id: targetId };
+            openModal('reportModal');
+        }
+
+        function toggleCustomReason() {
+            const reason = document.getElementById('reportReason').value;
+            document.getElementById('customReasonGroup').style.display = 
+                reason === 'custom' ? 'block' : 'none';
+        }
+
+        function submitReport() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const reason = document.getElementById('reportReason').value;
+            const customReason = document.getElementById('customReason').value;
+            
+            const reports = db.getReports();
+            reports.push({
+                id: db.generateId(),
+                reporterId: currentUser.id,
+                reportedUserId: reportTarget.id,
+                reason: reason,
+                customReason: customReason,
+                status: 'pending',
+                createdAt: new Date().toISOString()
+            });
+            
+            db.saveReports(reports);
+            
+            closeModal('reportModal');
+            showNotification('Report submitted successfully');
+        }
+
+        // Share and Download
+        function shareContent(type, id) {
+            const url = window.location.href;
+            
+            if (navigator.share) {
+                navigator.share({
+                    title: 'Tech Trick India',
+                    text: 'Check this out on Tech Trick India!',
+                    url: url
+                });
+            } else {
+                navigator.clipboard.writeText(url);
+                showNotification('Link copied to clipboard!');
+            }
+        }
+
+        function downloadContent(type) {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const downloads = db.getDownloads();
+            downloads.push({
+                id: db.generateId(),
+                userId: currentUser.id,
+                contentId: currentVideo?.id || currentShort?.id,
+                type: type,
+                downloadedAt: new Date().toISOString()
+            });
+            
+            db.saveDownloads(downloads);
+            showNotification('Download started! Video saved to "Downloads"');
+        }
+
+        // Account Settings
+        function showAccountSettings() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            document.getElementById('accountMenu').classList.remove('active');
+            
+            let html = `
+                <div class="data-table" style="max-width: 600px; margin: 0 auto;">
+                    <div class="table-header">
+                        <h2>Account Settings</h2>
+                    </div>
+                    <div style="padding: 20px;">
+                        <div class="form-group">
+                            <label>Channel Name</label>
+                            <input type="text" id="channelName" value="${currentUser.channelName || ''}">
+                            <small>You can change this once every 15 days</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Name</label>
+                            <input type="text" id="userName" value="${currentUser.name || ''}">
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="userEmail" value="${currentUser.email}" readonly>
+                        </div>
+                        <div class="form-group">
+                            <label>Channel Privacy</label>
+                            <select id="channelPrivacy">
+                                <option value="public" ${currentUser.channelStatus === 'public' ? 'selected' : ''}>Public</option>
+                                <option value="private" ${currentUser.channelStatus === 'private' ? 'selected' : ''}>Private</option>
+                            </select>
+                        </div>
+                        <button class="btn btn-primary" onclick="saveAccountSettings()">Save Changes</button>
+                    </div>
+                    
+                    <div style="padding: 20px; border-top: 1px solid #eee;">
+                        <h3>Share Your Channel</h3>
+                        <div style="display: flex; gap: 10px;">
+                            <input type="text" value="${window.location.origin}/channel/${currentUser.id}" readonly>
+                            <button onclick="copyChannelLink()">Copy</button>
+                            <button onclick="shareChannel()">Share</button>
+                        </div>
+                    </div>
+                    
+                    <div style="padding: 20px; border-top: 1px solid #eee;">
+                        <h3>Downloads</h3>
+                        <div id="downloadsList">
+            `;
+            
+            const downloads = db.getDownloads().filter(d => d.userId === currentUser.id);
+            downloads.forEach(download => {
+                html += `<div>Downloaded: ${new Date(download.downloadedAt).toLocaleString()}</div>`;
+            });
+            
+            html += `
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function saveAccountSettings() {
+            const users = db.getUsers();
+            const user = users.find(u => u.id === currentUser.id);
+            
+            const lastChannelNameChange = user.lastChannelNameChange;
+            const newChannelName = document.getElementById('channelName').value;
+            
+            if (newChannelName !== user.channelName) {
+                if (lastChannelNameChange) {
+                    const daysSinceChange = (new Date() - new Date(lastChannelNameChange)) / (1000 * 60 * 60 * 24);
+                    if (daysSinceChange < 15) {
+                        showNotification('You can change channel name once every 15 days', 'error');
+                        return;
+                    }
+                }
+                user.lastChannelNameChange = new Date().toISOString();
+            }
+            
+            user.channelName = newChannelName;
+            user.name = document.getElementById('userName').value;
+            user.channelStatus = document.getElementById('channelPrivacy').value;
+            
+            db.saveUsers(users);
+            currentUser = user;
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            showNotification('Settings saved successfully');
+        }
+
+        function showChangeCoverPhoto() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const users = db.getUsers();
+                    const user = users.find(u => u.id === currentUser.id);
+                    user.coverPic = URL.createObjectURL(file);
+                    db.saveUsers(users);
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    showNotification('Cover photo updated');
+                    loadChannel(currentUser.id);
+                }
+            };
+            input.click();
+        }
+
+        function showChangeProfilePic() {
+            const input = document.createElement('input');
+            input.type = 'file';
+            input.accept = 'image/*';
+            input.onchange = (e) => {
+                const file = e.target.files[0];
+                if (file) {
+                    const users = db.getUsers();
+                    const user = users.find(u => u.id === currentUser.id);
+                    user.profilePic = URL.createObjectURL(file);
+                    db.saveUsers(users);
+                    currentUser = user;
+                    localStorage.setItem('currentUser', JSON.stringify(user));
+                    updateProfileIcon();
+                    showNotification('Profile photo updated');
+                    loadChannel(currentUser.id);
+                }
+            };
+            input.click();
+        }
+
+        function showSwitchAccount() {
+            const users = db.getUsers();
+            let html = `
+                <div class="modal-content" style="max-width: 400px;">
+                    <div class="modal-header">
+                        <h2>Switch Account</h2>
+                        <span class="close" onclick="closeModal()">&times;</span>
+                    </div>
+                    <div class="modal-body">
+            `;
+            
+            users.forEach(user => {
+                html += `
+                    <div style="padding: 15px; border-bottom: 1px solid #eee; cursor: pointer;" onclick="switchToAccount('${user.id}')">
+                        <strong>${user.channelName || user.name || 'User'}</strong><br>
+                        <small>${user.email}</small>
+                    </div>
+                `;
+            });
+            
+            html += `
+                        <button class="btn btn-primary btn-block" onclick="showSignup()">Create New Account</button>
+                    </div>
+                </div>
+            `;
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal active';
+            modal.innerHTML = html;
+            document.body.appendChild(modal);
+        }
+
+        function switchToAccount(userId) {
+            const users = db.getUsers();
+            const user = users.find(u => u.id === userId);
+            
+            if (user) {
+                currentUser = user;
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                updateProfileIcon();
+                closeModal();
+                showNotification(`Switched to ${user.channelName || user.name}`);
+                loadHome();
+            }
+        }
+
+        function copyChannelLink() {
+            navigator.clipboard.writeText(`${window.location.origin}/channel/${currentUser.id}`);
+            showNotification('Channel link copied!');
+        }
+
+        function shareChannel() {
+            if (navigator.share) {
+                navigator.share({
+                    title: currentUser.channelName,
+                    text: `Check out ${currentUser.channelName} on Tech Trick India!`,
+                    url: `${window.location.origin}/channel/${currentUser.id}`
+                });
+            }
+        }
+
+        // Your Content Pages
+        function loadYourVideos() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const videos = db.getVideos().filter(v => v.userId === currentUser.id);
+            
+            let html = `
+                <h2 class="section-title">Your Videos</h2>
+                <div class="videos-grid">
+            `;
+            
+            videos.forEach(video => {
+                html += `
+                    <div class="video-card">
+                        <div class="video-thumbnail">
+                            <img src="${video.thumbnail || 'https://via.placeholder.com/300x170'}" alt="Thumbnail">
+                            <span class="video-duration">${video.duration || '10:30'}</span>
+                            <div style="position: absolute; top: 5px; right: 5px;">
+                                <button onclick="editVideo('${video.id}')">✏️</button>
+                                <button onclick="deleteUserVideo('${video.id}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="video-info">
+                            <div class="video-details">
+                                <div class="video-title">${video.title}</div>
+                                <div class="video-meta">
+                                    <span>${video.views || 0} views</span> • 
+                                    <span>${video.status}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function loadYourShorts() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const shorts = db.getShorts().filter(s => s.userId === currentUser.id);
+            
+            let html = `
+                <h2 class="section-title">Your Shorts</h2>
+                <div class="shorts-grid">
+            `;
+            
+            shorts.forEach(short => {
+                html += `
+                    <div class="short-card">
+                        <div class="short-thumbnail">
+                            <img src="${short.thumbnail || 'https://via.placeholder.com/150x266'}" alt="Short">
+                            <div style="position: absolute; top: 5px; right: 5px;">
+                                <button onclick="editShort('${short.id}')">✏️</button>
+                                <button onclick="deleteUserShort('${short.id}')">🗑️</button>
+                            </div>
+                        </div>
+                        <div class="short-title">${short.title}</div>
+                        <div class="short-meta">${short.views || 0} views</div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function loadYourPosts() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const posts = db.getPosts().filter(p => p.userId === currentUser.id);
+            
+            let html = `
+                <h2 class="section-title">Your Posts</h2>
+                <div class="posts-grid">
+            `;
+            
+            posts.forEach(post => {
+                html += `
+                    <div class="post-card">
+                        <div class="post-content">${post.content}</div>
+                        ${post.image ? `<img src="${post.image}" class="post-image" alt="Post image">` : ''}
+                        <div class="post-actions">
+                            <span>👍 ${post.likes?.length || 0}</span>
+                            <span>💬 ${post.comments?.length || 0}</span>
+                            <button onclick="editPost('${post.id}')">Edit</button>
+                            <button onclick="deletePost('${post.id}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            html += `</div>`;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        function loadDownloads() {
+            if (!currentUser) {
+                showLogin();
+                return;
+            }
+            
+            const downloads = db.getDownloads().filter(d => d.userId === currentUser.id);
+            
+            let html = `
+                <h2 class="section-title">Downloads</h2>
+                <div class="videos-grid">
+            `;
+            
+            downloads.forEach(download => {
+                if (download.type === 'video') {
+                    const video = db.getVideos().find(v => v.id === download.contentId);
+                    if (video) {
+                        html += createVideoCard(video);
+                    }
+                } else if (download.type === 'short') {
+                    const short = db.getShorts().find(s => s.id === download.contentId);
+                    if (short) {
+                        html += createShortCard(short);
+                    }
+                }
+            });
+            
+            html += `</div>`;
+            document.getElementById('mainContent').innerHTML = html;
+        }
+
+        // Edit/Delete Functions
+        function editVideo(videoId) {
+            const video = db.getVideos().find(v => v.id === videoId);
+            
+            const newTitle = prompt('Enter new title:', video.title);
+            if (newTitle) {
+                video.title = newTitle;
+            }
+            
+            const newDescription = prompt('Enter new description:', video.description);
+            if (newDescription) {
+                video.description = newDescription;
+            }
+            
+            db.saveVideos(db.getVideos());
+            showNotification('Video updated');
+            loadYourVideos();
+        }
+
+        function deleteUserVideo(videoId) {
+            if (!confirm('Your video will be removed from Tech Trick India. Continue?')) return;
+            
+            const videos = db.getVideos();
+            const updatedVideos = videos.filter(v => v.id !== videoId);
+            db.saveVideos(updatedVideos);
+            
+            showNotification('Video deleted');
+            loadYourVideos();
+        }
+
+        function editShort(shortId) {
+            const short = db.getShorts().find(s => s.id === shortId);
+            
+            const newTitle = prompt('Enter new title:', short.title);
+            if (newTitle) {
+                short.title = newTitle;
+            }
+            
+            db.saveShorts(db.getShorts());
+            showNotification('Short updated');
+            loadYourShorts();
+        }
+
+        function deleteUserShort(shortId) {
+            if (!confirm('Your short will be removed from Tech Trick India. Continue?')) return;
+            
+            const shorts = db.getShorts();
+            const updatedShorts = shorts.filter(s => s.id !== shortId);
+            db.saveShorts(updatedShorts);
+            
+            showNotification('Short deleted');
+            loadYourShorts();
+        }
+
+        function editPost(postId) {
+            const post = db.getPosts().find(p => p.id === postId);
+            
+            const newContent = prompt('Edit post:', post.content);
+            if (newContent) {
+                post.content = newContent;
+            }
+            
+            db.savePosts(db.getPosts());
+            showNotification('Post updated');
+            loadYourPosts();
+        }
+
+        function deletePost(postId) {
+            if (!confirm('Delete this post?')) return;
+            
+            const posts = db.getPosts();
+            const updatedPosts = posts.filter(p => p.id !== postId);
+            db.savePosts(updatedPosts);
+            
+            showNotification('Post deleted');
+            loadYourPosts();
+        }
+
+        // Search
+        function performSearch() {
+            const query = document.getElementById('searchInput').value.toLowerCase();
+            if (!query) return;
+            
+            showLoading();
+            
+            const videos = db.getVideos().filter(v => 
+                v.status === 'public' && v.title.toLowerCase().includes(query)
+            );
+            const shorts = db.getShorts().filter(s => 
+                s.status === 'public' && s.title.toLowerCase().includes(query)
+            );
+            const users = db.getUsers().filter(u => 
+                u.channelName?.toLowerCase().includes(query) || u.name?.toLowerCase().includes(query)
+            );
+            
+            let html = `
+                <h2 class="section-title">Search Results for "${query}"</h2>
+                
+                <div class="search-filters">
+                    <button class="filter-btn active" onclick="filterSearch('all')">All</button>
+                    <button class="filter-btn" onclick="filterSearch('videos')">Videos</button>
+                    <button class="filter-btn" onclick="filterSearch('shorts')">Shorts</button>
+                    <button class="filter-btn" onclick="filterSearch('channels')">Channels</button>
+                </div>
+                
+                <div id="searchResults">
+            `;
+            
+            if (videos.length > 0) {
+                html += `<h3>Videos</h3><div class="videos-grid">`;
+                videos.slice(0, 4).forEach(video => {
+                    html += createVideoCard(video);
+                });
+                html += `</div>`;
+            }
+            
+            if (shorts.length > 0) {
+                html += `<h3>Shorts</h3><div class="shorts-grid">`;
+                shorts.slice(0, 4).forEach(short => {
+                    html += createShortCard(short);
+                });
+                html += `</div>`;
+            }
+            
+            if (users.length > 0) {
+                html += `<h3>Channels</h3><div class="videos-grid">`;
+                users.slice(0, 4).forEach(user => {
+                    html += `
+                        <div class="video-card" onclick="loadChannel('${user.id}')">
+                            <div style="padding: 20px; text-align: center;">
+                                <div class="channel-avatar-large" style="margin: 0 auto;">${(user.name || user.email).charAt(0).toUpperCase()}</div>
+                                <h3>${user.channelName || user.name}</h3>
+                                <p>${user.subscribers || 0} subscribers</p>
+                            </div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+            }
+            
+            if (videos.length === 0 && shorts.length === 0 && users.length === 0) {
+                html += '<p>No results found</p>';
+            }
+            
+            html += `</div>`;
+            
+            document.getElementById('mainContent').innerHTML = html;
+            hideLoading();
+        }
+
+        function searchContent(event) {
+            if (event.key === 'Enter') {
+                performSearch();
+            }
+        }
+
+        // Utility Functions
+        function openModal(modalId) {
+            document.getElementById(modalId).classList.add('active');
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        function showLoading() {
+            document.getElementById('loadingSpinner').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingSpinner').style.display = 'none';
+        }
+
+        function timeAgo(dateString) {
+            const date = new Date(dateString);
+            const now = new Date();
+            const seconds = Math.floor((now - date) / 1000);
+            
+            if (seconds < 60) return 'just now';
+            if (seconds < 3600) return Math.floor(seconds / 60) + ' minutes ago';
+            if (seconds < 86400) return Math.floor(seconds / 3600) + ' hours ago';
+            return Math.floor(seconds / 86400) + ' days ago';
+        }
+
+        // Initialize sample data if empty
+        function initSampleData() {
+            if (db.getVideos().length === 0) {
+                const sampleVideos = [
+                    {
+                        id: db.generateId(),
+                        userId: 'sample1',
+                        title: 'Sample Video 1',
+                        description: 'This is a sample video',
+                        views: 1500,
+                        likes: [],
+                        status: 'public',
+                        createdAt: new Date().toISOString()
+                    },
+                    {
+                        id: db.generateId(),
+                        userId: 'sample2',
+                        title: 'Sample Video 2',
+                        description: 'Another sample video',
+                        views: 2300,
+                        likes: [],
+                        status: 'public',
+                        createdAt: new Date().toISOString()
+                    }
+                ];
+                db.saveVideos(sampleVideos);
+            }
+        }
+
+        initSampleData();
+    </script>
+</body>
+</html>
